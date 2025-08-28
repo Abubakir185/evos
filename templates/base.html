@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}EVOS{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'style.css' %}"/>
+</head>
+<body>
+  <header>
+    <div class="logo">EVOS</div>
+    <div class="icons">
+      <span title="Manzil">📍</span>
+      <span title="Til">🌐</span>
+      <span title="Profil">👤</span>
+      <span class="cart-icon" id="cartBtn" title="Savat">
+        🛒 <span class="cart-count" id="cartCount">0</span>
+      </span>
+    </div>
+  </header>
+  {% block content %}{% endblock %}
+  <script src="{% static 'main.js' %}"></script>
+</body>
+</html>

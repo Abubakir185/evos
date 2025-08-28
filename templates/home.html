@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}EVOS - Home{% endblock %}
+{% block content %}
+  <div class="banner">EVOS Banner</div>
+  <div class="cat-wrap" id="catWrap">
+  <nav class="categories" id="categoriesNav">
+    <button class="cat-nav prev" id="catPrev">‹</button>
+    <div class="cat-scroll" id="catScroll">
+      {% for category in categories %}
+      <a href="#{{category.slug}}">{{category.name}}</a>
+      {% endfor %}
+      <!-- Savatga o‘tish tugmasi -->
+      <button id="catCartBtn" style="background:#2e7d32;color:#fff;border:none;border-radius:20px;padding:8px 18px;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:500;">
+        🛒 Savatga o‘tish
+        <span id="catCartCount" style="background:#fff;color:#2e7d32;border-radius:50%;padding:2px 8px;font-size:13px;font-weight:bold;margin-left:4px;">0</span>
+      </button>
+    </div>
+    <button class="cat-nav next" id="catNext">›</button>
+  </nav>
+</div>
+
+    <!-- 🛍 Savat paneli -->
+    <div class="cart-panel" id="cartPanel">
+      <div class="cart-header">
+        <h3>Savat</h3>
+        <button class="close-cart" id="closeCart">✖</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <p>Savat bo‘sh</p>
+      </div>
+      <!-- Umumiy narx va sotib olish -->
+      <div id="cartSummary" style="margin-top:18px; border-top:1px solid #eee; padding-top:14px; display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600;">
+          <span>Umumiy narx:</span>
+          <span id="cartTotal" style="color:#2e7d32;">0 so'm</span>
+        </div>
+        <button id="cartBuyBtn" style="width:100%;margin-top:14px;padding:12px;background:#2e7d32;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;">Sotib olish</button>
+      </div>
+    </div>
+
+    {% for category in categories %}
+    <section id="{{ category.slug }}">
+      <h2>{{ category.name }}</h2>
+      <div class="product-grid">
+        {% for product in category.products.all %}
+          <div class="product-card">
+            {% if product.image_file %}
+              <img src="{{ product.image_file.url }}" alt="{{ product.name }}">
+            {% elif product.image_url %}
+              <img src="{{ product.image_url }}" alt="{{ product.name }}">
+            {% else %}
+              <p>No image</p>
+            {% endif %}
+            
+            <h3>{{ product.name }}</h3>
+            <p>{{ product.price }} so'm</p>
+            <button>Savatga qo'shish</button>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+{% endblock %}
