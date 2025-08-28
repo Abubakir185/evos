@@ -1,0 +1,376 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: sans-serif;
+    scroll-behavior: smooth;
+    }
+    body {
+    background: #f5f5f5;
+    }
+    /* Header */
+    header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: #fff;
+    position: static;
+    z-index: 1000;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    header .logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #2e7d32;
+    }
+    header .icons {
+    display: flex;
+    gap: 20px;
+    font-size: 20px;
+    cursor: pointer;
+    }
+    /* Banner */
+    .banner {
+    width: 100%;
+    height: 250px;
+    background: #ddd url('https://via.placeholder.com/1200x250?text=EVOS+Banner') center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #fff;
+    }
+   /* Categories */
+    .cat-wrap {
+      position: sticky;
+      top: 70px;
+      z-index: 999;
+    }
+    .categories {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      margin: 12px auto;
+      padding: 8px;
+      background: #fff;
+      border-radius: 16px;
+      max-width: 900px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      overflow: hidden;
+      position: relative;
+      transition: all .25s ease;
+    }
+    .cat-scroll {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 6px 8px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .cat-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .categories a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 20px;
+      transition: .25s;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .categories a:hover,
+    .categories a.active {
+      background: #2e7d32;
+      color: #fff;
+    }
+    /* Arrows (shown on narrow screens) */
+    .cat-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,.12);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      z-index: 2;
+    }
+    .cat-nav.prev {
+      left: 6px;
+    }
+    .cat-nav.next {
+      right: 6px;
+    }
+    /* When scrolled OR small screens -> full-width rectangular bar */
+    .cat-wrap.scrolled .categories {
+      border-radius: 0;
+      max-width: 100%;
+      margin: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,.08);
+      padding: 10px 4px;
+    }
+    .cat-wrap.scrolled {
+      top: 0;
+    }
+    @media (max-width: 992px) {
+      .categories {
+        max-width: 100%;
+        border-radius: 16px;
+      }
+      .cat-nav {
+        display: flex;
+      }
+    }
+    /* Sections & container */
+    section {
+    padding: 40px 20px;
+    }
+    section h2 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    text-align: center; /* Sarlavhalar markazda */
+    }
+    /* Grid products – 4 ta per row, markazda */
+    .product-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 24px;
+    justify-items: stretch;
+    }
+    @media (max-width: 1200px) {
+    .product-grid {
+        max-width: 100%;
+        padding: 0 10px;
+    }
+    }
+    @media (max-width: 992px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0,1fr));
+    }
+    }
+    @media (max-width: 680px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+    }
+    .product-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 16px;
+    text-align: center;
+    transition: .25s;
+    }
+    .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 18px rgba(0,0,0,.15);
+    }
+    .product-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    }
+    .product-card h3 {
+    margin: 10px 0 6px;
+    font-size: 17px;
+    }
+    .product-card p {
+    font-size: 15px;
+    color: #333;
+    font-weight: 600;
+    }
+    .product-card button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    background: #2e7d32;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: .25s;
+    }
+    .product-card button:hover {
+    background: #1b5e20;
+    }
+    .price {
+      font-weight: bold;
+      color: #2e7d32;
+      margin: 8px 0;
+    }
+
+    /* 🛒 Savat ikonkasi badge bilan */
+    .cart-icon {
+      position: relative;
+      cursor: pointer;
+    }
+    .cart-count {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      background: #2e7d32;
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 50%;
+      font-weight: bold;
+    }
+
+    /* 🛍 Savat paneli (o‘ngdan chiqadigan) */
+    .cart-panel {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 350px;
+      height: 100%;
+      background: #fff;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+      padding: 20px;
+      transition: right .3s ease;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-panel.active {
+      right: 0;
+    }
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .cart-item h4 {
+      font-size: 15px;
+      margin: 0;
+    }
+    .cart-item span {
+      font-weight: bold;
+      color: #2e7d32;
+    }
+    .close-cart {
+      cursor: pointer;
+      font-size: 20px;
+      border: none;
+      background: none;
+    }
+
+    /* Counter wrap for product card */
+    .counter-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .counter-wrap button {
+      background: #eee;
+      color: #2e7d32;
+      border: none;
+      font-size: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      padding: 0;
+    }
+    .counter-wrap button:hover {
+      background: #d0e6d5;
+    }
+    .counter-wrap .count {
+      font-size: 18px;
+      font-weight: bold;
+      color: #222;
+      min-width: 28px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Cart panel counter */
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 10px;
+    }
+    .cart-item-controls button {
+      background: #eee;
+      color: #2e7d32;
+      border: none;
+      font-size: 18px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background .2s;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .cart-item-controls button:hover {
+      background: #d0e6d5;
+    }
+    .cart-item-controls .count {
+      font-size: 16px;
+      font-weight: bold;
+      color: #222;
+      min-width: 22px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Cart chiqindi ikonka */
+    .cart-remove {
+      background: none;
+      border: none;
+      color: #d32f2f;
+      font-size: 18px;
+      cursor: pointer;
+      margin-right: 8px;
+      transition: color .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cart-remove:hover {
+      color: #b71c1c;
+    }
