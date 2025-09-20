@@ -1,307 +1,318 @@
-// Savat JS
-const cartBtn = document.getElementById('cartBtn');
-const cartPanel = document.getElementById('cartPanel');
-const closeCart = document.getElementById('closeCart');
-const cartCount = document.getElementById('cartCount');
-const cartItems = document.getElementById('cartItems');
-const catCartBtn = document.getElementById('catCartBtn');
-const catCartCount = document.getElementById('catCartCount');
-const cartSummary = document.getElementById('cartSummary');
-const cartTotal = document.getElementById('cartTotal');
-const cartBuyBtn = document.getElementById('cartBuyBtn');
+// DOM elementlari (using IDs exactly as in your HTML)
+const cartPanel    = document.getElementById('cartPanel');
+const cartItems    = document.getElementById('cartItems');
+const cartSummary  = document.getElementById('cartSummary');
+const cartTotal    = document.getElementById('cartTotal');
+// Use catCartCount in place of cartCount since that's what exists in HTML
+const cartCount    = document.getElementById('catCartCount');
+const closeCart    = document.getElementById('closeCart');
+const catCartBtn   = document.getElementById('catCartBtn');
+const cartBuyBtn   = document.getElementById('cartBuyBtn');
 
-let cart = [];
-
-function updateCartCount() {
-  const count = cart.reduce((sum, item) => sum + item.count, 0);
-  cartCount.innerText = count;
-  if (catCartCount) catCartCount.innerText = count;
-}
-
-cartBtn && cartBtn.addEventListener('click', () => {
-  cartPanel.classList.add('active');
-});
-closeCart && closeCart.addEventListener('click', () => {
-  cartPanel.classList.remove('active');
-});
-catCartBtn && catCartBtn.addEventListener('click', () => {
-  cartPanel.classList.add('active');
-});
-
-function getProductId(card) {
-  const title = card.querySelector("h3").innerText;
-  const price = card.querySelector("p").innerText;
-  return title + "|" + price;
-}
-
-function setButtonToCounter(btn, card, count) {
-  btn.outerHTML = `
-    <div class="counter-wrap">
-      <button class="decrement" type="button">−</button>
-      <span class="count">${count}</span>
-      <button class="increment" type="button">+</button>
-    </div>
-  `;
-  const wrap = card.querySelector('.counter-wrap');
-  wrap.querySelector('.decrement').addEventListener('click', () => {
-    let current = parseInt(wrap.querySelector('.count').innerText);
-    current--;
-    if (current <= 0) {
-      const id = getProductId(card);
-      cart = cart.filter(item => item.id !== id);
-      updateCartCount();
-      renderCart();
-      wrap.outerHTML = `<button>Savatga qo'shish</button>`;
-      const newBtn = card.querySelector('button');
-      newBtn.addEventListener('click', () => addToCart(newBtn, card));
-    } else {
-      wrap.querySelector('.count').innerText = current;
-      const id = getProductId(card);
-      cart.forEach(item => {
-        if (item.id === id) item.count = current;
-      });
-      updateCartCount();
-      renderCart();
-    }
-  });
-  wrap.querySelector('.increment').addEventListener('click', () => {
-    let current = parseInt(wrap.querySelector('.count').innerText);
-    current++;
-    wrap.querySelector('.count').innerText = current;
-    const id = getProductId(card);
-    cart.forEach(item => {
-      if (item.id === id) item.count = current;
-    });
-    updateCartCount();
-    renderCart();
+// Event handler: open cart when category cart button is clicked
+if (catCartBtn) {
+  catCartBtn.addEventListener('click', () => {
+    cartPanel.style.display = "block";
+    loadCart();  // your loadCart function
   });
 }
 
-function addToCart(btn, card) {
-  const id = getProductId(card);
-  const title = card.querySelector("h3").innerText;
-  const price = card.querySelector("p").innerText;
-  let found = cart.find(item => item.id === id);
-  if (found) return;
-  cart.push({ id, title, price, count: 1 });
-  updateCartCount();
-  renderCart();
-  setButtonToCounter(btn, card, 1);
+// Event handler: close cart when close button is clicked
+if (closeCart) {
+  closeCart.addEventListener('click', () => {
+    cartPanel.style.display = "none";
+  });
 }
 
-document.querySelectorAll(".product-card button, .swiper-slide button").forEach(btn => {
-  const card = btn.closest(".product-card, .swiper-slide");
-  btn.addEventListener('click', () => addToCart(btn, card));
+// 🛒 Savatga qo'shish funksiyasi
+document.querySelectorAll('.add-to-cart').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const productId = btn.getAttribute('data-id');
+    addToCart(productId);
+  });
 });
 
-function renderCart() {
-  cartItems.innerHTML = "";
-  if (cart.length === 0) {
-    cartItems.innerHTML = "<p>Savat bo‘sh</p>";
-    cartSummary.style.display = "none";
-  } else {
-    cart.forEach(item => {
-      const div = document.createElement("div");
-      div.classList.add("cart-item");
-      div.innerHTML = `
-        <button class="cart-remove" data-id="${item.id}" title="O'chirish">🗑️</button>
-        <h4>${item.title}</h4>
-        <span>${parseInt(item.price).toLocaleString('uz-UZ')} so'm</span>
-        <div class="cart-item-controls">
-          <button class="cart-dec" data-id="${item.id}" type="button">−</button>
-          <span class="count">${item.count}</span>
-          <button class="cart-inc" data-id="${item.id}" type="button">+</button>
-        </div>
-      `;
-      cartItems.appendChild(div);
-    });
-    // Umumiy narx hisoblash
-    let total = 0;
-    cart.forEach(item => {
-      let priceNum = parseInt(item.price);
-      total += priceNum * item.count;
-    });
-    cartTotal.innerText = total.toLocaleString('uz-UZ') + " so'm";
-    cartSummary.style.display = "block";
-    cartBuyBtn.onclick = function() {
-      alert("Buyurtma qabul qilindi!");
-      cart = [];
-      updateCartCount();
-      renderCart();
-      document.querySelectorAll(".product-card, .swiper-slide").forEach(card => {
-        const wrap = card.querySelector('.counter-wrap');
-        if (wrap) {
-          wrap.outerHTML = `<button>Savatga qo'shish</button>`;
-          const newBtn = card.querySelector('button');
-          newBtn.addEventListener('click', () => addToCart(newBtn, card));
-        }
+function addToCart(productId) {
+  fetch(`/cart/add/${productId}/`)
+    .then(response => response.json())
+    .then(data => {
+      cartCount.innerText = data.count;
+      if (catCartCount) catCartCount.innerText = data.count;
+      loadCart();
+    })
+    .catch(error => console.error('Error adding to cart:', error));
+}
+
+// 🔄 Savatni backenddan yuklash
+function loadCart() {
+  fetch('/cart/items/')
+    .then(response => response.json())
+    .then(data => {
+      cartItems.innerHTML = '';
+      if (data.items.length === 0) {
+        cartItems.innerHTML = "<p>Savat bo‘sh</p>";
+        cartSummary.style.display = 'none';
+        return;
+      }
+      data.items.forEach(item => {
+        cartItems.innerHTML += `
+          <div class="cart-item" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h4 style="flex:1;margin:0;">${item.product}</h4>
+            <span style="margin:0 10px;">${parseInt(item.total).toLocaleString('uz-UZ')} so‘m</span>
+            <div class="cart-item-controls" style="display:flex;align-items:center;">
+              <button class="cart-dec" data-id="${item.id}" type="button">−</button>
+              <span class="count" style="margin:0 5px;">${item.quantity}</span>
+              <button class="cart-inc" data-id="${item.id}" type="button">+</button>
+            </div>
+            <button class="cart-remove" data-id="${item.id}" title="O'chirish" style="margin-left:10px;">🗑️</button>
+          </div>
+        `;
       });
-    };
-    cartItems.querySelectorAll('.cart-remove').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
-        cart = cart.filter(i => i.id !== id);
-        updateCartCount();
-        renderCart();
-        document.querySelectorAll(".product-card, .swiper-slide").forEach(card => {
-          if (getProductId(card) === id) {
-            const wrap = card.querySelector('.counter-wrap');
-            if (wrap) {
-              wrap.outerHTML = `<button>Savatga qo'shish</button>`;
-              const newBtn = card.querySelector('button');
-              newBtn.addEventListener('click', () => addToCart(newBtn, card));
-            }
-          }
-        });
+      cartSummary.style.display = 'block';
+      cartTotal.innerText = parseInt(data.total).toLocaleString('uz-UZ') + " so'm";
+      cartCount.innerText = data.count;
+
+      // Yangilash uchun tugmalarga event biriktirish
+      document.querySelectorAll('.cart-remove').forEach(btn => {
+        btn.addEventListener('click', () => removeFromCart(btn.getAttribute('data-id')));
       });
+      document.querySelectorAll('.cart-dec').forEach(btn => {
+        btn.addEventListener('click', () => updateCart(btn.getAttribute('data-id'), 'minus'));
+      });
+      document.querySelectorAll('.cart-inc').forEach(btn => {
+        btn.addEventListener('click', () => updateCart(btn.getAttribute('data-id'), 'plus'));
+      });
+    })
+    .catch(error => console.error('Error loading cart:', error));
+}
+
+// ➕➖ Savatdagi miqdorni yangilash
+function updateCart(itemId, action) {
+  fetch(`/cart/update/${itemId}/${action}/`)
+    .then(response => response.json())
+    .then(data => {
+      cartCount.innerText = data.count;
+      loadCart();
+    })
+    .catch(error => console.error('Error updating cart:', error));
+}
+
+// ❌ Savatdan mahsulotni olib tashlash
+function removeFromCart(itemId) {
+  fetch(`/cart/remove/${itemId}/`)
+    .then(response => response.json())
+    .then(data => {
+      cartCount.innerText = data.count;
+      loadCart();
+    })
+    .catch(error => console.error('Error removing from cart:', error));
+}
+
+// Mahsulot kartochkalaridagi "Savatga qo'shish" tugmasiga event biriktirish
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll(".product-card button.add-to-cart, .swiper-slide button.add-to-cart").forEach(button => {
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      const card = button.closest(".product-card, .swiper-slide");
+      const productId = card.getAttribute('data-id');
+      if (productId) {
+        addToCart(productId);
+      }
     });
-    cartItems.querySelectorAll('.cart-dec').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
-        let item = cart.find(i => i.id === id);
-        if (item) {
-          item.count--;
-          if (item.count <= 0) {
-            cart = cart.filter(i => i.id !== id);
-            document.querySelectorAll(".product-card, .swiper-slide").forEach(card => {
-              if (getProductId(card) === id) {
-                const wrap = card.querySelector('.counter-wrap');
-                if (wrap) {
-                  wrap.outerHTML = `<button>Savatga qo'shish</button>`;
-                  const newBtn = card.querySelector('button');
-                  newBtn.addEventListener('click', () => addToCart(newBtn, card));
-                }
-              }
-            });
-          }
-          updateCartCount();
-          renderCart();
-        }
-      });
-    });
-    cartItems.querySelectorAll('.cart-inc').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
-        let item = cart.find(i => i.id === id);
-        if (item) {
-          item.count++;
-          updateCartCount();
-          renderCart();
-          document.querySelectorAll(".product-card, .swiper-slide").forEach(card => {
-            if (getProductId(card) === id) {
-              const wrap = card.querySelector('.counter-wrap');
-              if (wrap) wrap.querySelector('.count').innerText = item.count;
-            }
-          });
-        }
-      });
+  });
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+  // HTML elementlari (ID'lariga mos)
+  const cartPanel   = document.getElementById("cartPanel");
+  const cartItems   = document.getElementById("cartItems");
+  const cartSummary = document.getElementById("cartSummary");
+  const cartTotal   = document.getElementById("cartTotal");
+  const cartCount   = document.getElementById("catCartCount");
+  const closeCart   = document.getElementById("closeCart");
+  const catCartBtn  = document.getElementById("catCartBtn");
+
+  // Savat panelini ochish
+  if (catCartBtn) {
+    catCartBtn.addEventListener("click", function() {
+      cartPanel.style.display = "block";
+      loadCart();
     });
   }
-}
-
-// Category bar: scroll -> full-width rectangular
-      const catWrap = document.getElementById('catWrap');
-      const banner = document.querySelector('.banner');
-      function handleCatBar() {
-        const trigger = (window.scrollY || window.pageYOffset) > (banner.offsetHeight - 40);
-        if (trigger) catWrap.classList.add('scrolled');
-        else catWrap.classList.remove('scrolled');
+  // Savat panelini yopish
+  if (closeCart) {
+    closeCart.addEventListener("click", function() {
+      cartPanel.style.display = "none";
+    });
+  }
+  
+  // Yagona event delegation: barcha tugmalar uchun
+  document.addEventListener("click", function(e) {
+    const target = e.target;
+    
+    // "Savatga qo'shish" tugmasi
+    if (target.matches(".add-to-cart")) {
+      e.preventDefault();
+      const card = target.closest(".product-card, .swiper-slide");
+      if (!card) {
+        console.error("Mahsulot kartochkasi topilmadi");
+        return;
       }
-      window.addEventListener('scroll', handleCatBar);
-      handleCatBar();
-
-      // Elements
-      const scroller = document.getElementById('catScroll');
-      const prevBtn = document.getElementById('catPrev');
-      const nextBtn = document.getElementById('catNext');
-      const links = Array.from(document.querySelectorAll('.categories a'));
-      const sections = Array.from(document.querySelectorAll('section[id]'));
-
-      // Show/hide arrows based on overflow
-      function updateArrowVisibility() {
-        if (scroller.scrollWidth > scroller.clientWidth + 5) {
-          prevBtn.style.display = 'flex';
-          nextBtn.style.display = 'flex';
-        } else {
-          prevBtn.style.display = 'none';
-          nextBtn.style.display = 'none';
+      const productId = card.getAttribute("data-id");
+      if (!productId) {
+        console.error("Mahsulot ID topilmadi");
+        return;
+      }
+      // Tugma o'rniga counter UI: dastlab 1 dona ko'rsatiladi
+      const counterHtml = `
+        <div class="counter-wrap">
+          <button class="cart-dec" data-id="${productId}" type="button">−</button>
+          <span class="count">1</span>
+          <button class="cart-inc" data-id="${productId}" type="button">+</button>
+        </div>
+      `;
+      target.outerHTML = counterHtml;
+      // Savat panelini ochamiz va backendga qo‘shish soʻrovini yuboramiz
+      cartPanel.style.display = "block";
+      addToCart(productId);
+      return;
+    }
+    
+    // Plus tugmasi bosilganda
+    if (target.matches(".cart-inc")) {
+      e.preventDefault();
+      const id = target.getAttribute("data-id");
+      if (!id) {
+        console.error("Plus tugmasida mahsulot ID topilmadi");
+        return;
+      }
+      const counterWrap = target.closest(".counter-wrap");
+      // removalFlag false: bu yerda plus tugmasi bosilganda mahsulot miqdori oshiriladi
+      updateCart(id, "plus", counterWrap, false);
+      return;
+    }
+    
+    // Minus tugmasi bosilganda
+    if (target.matches(".cart-dec")) {
+      e.preventDefault();
+      const id = target.getAttribute("data-id");
+      if (!id) {
+        console.error("Minus tugmasida mahsulot ID topilmadi");
+        return;
+      }
+      const counterWrap = target.closest(".counter-wrap");
+      const countEl = counterWrap.querySelector(".count");
+      let currentCount = parseInt(countEl.innerText);
+      // Agar miqdor 1 bo'lsa va minus bosilsa, UI "Add to Cart" holatiga qaytadi
+      if (currentCount === 1) {
+        updateCart(id, "minus", counterWrap, true);
+      } else {
+        updateCart(id, "minus", counterWrap, false);
+      }
+      return;
+    }
+    
+    // Savatdan olib tashlash tugmasi bosilganda
+    if (target.matches(".cart-remove")) {
+      e.preventDefault();
+      const itemId = target.getAttribute("data-id");
+      if (!itemId) {
+        console.error("Olib tashlash tugmasida ID topilmadi");
+        return;
+      }
+      removeFromCart(itemId);
+      return;
+    }
+  });
+  
+  // Backendga mahsulot qo'shish
+  function addToCart(productId) {
+    fetch(`/cart/add/${productId}/`)
+      .then(response => response.json())
+      .then(data => {
+        if (cartCount) cartCount.innerText = data.count;
+        loadCart();
+      })
+      .catch(error => console.error("addToCart xatoligi:", error));
+  }
+  
+  // Savatni yuklash
+  function loadCart() {
+    // Savat panelini majburiy ochamiz
+    cartPanel.style.display = "block";
+    fetch("/cart/items/")
+      .then(response => response.json())
+      .then(data => {
+        cartItems.innerHTML = "";
+        if (data.items.length === 0) {
+          cartItems.innerHTML = "<p>Savat bo‘sh</p>";
+          cartSummary.style.display = "none";
+          return;
         }
-      }
-      window.addEventListener('resize', updateArrowVisibility);
-      updateArrowVisibility();
-
-      // Helper: center a link inside scroller
-      function centerLink(link) {
-        const linkRect = link.getBoundingClientRect();
-        const scrollerRect = scroller.getBoundingClientRect();
-        const offset = link.offsetLeft - (scroller.clientWidth / 2) + (link.offsetWidth / 2);
-        scroller.scrollTo({ left: offset, behavior: 'smooth' });
-      }
-
-      // When clicking a category link -> smooth scroll to section (account for sticky cat)
-      links.forEach(link => {
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          const targetId = link.getAttribute('href').slice(1);
-          const target = document.getElementById(targetId);
-          if (!target) return;
-
-          // remove active from others, set active to clicked
-          links.forEach(l => l.classList.remove('active'));
-          link.classList.add('active');
-
-          // center the clicked link
-          centerLink(link);
-
-          // scroll to section — adjust for sticky cat height
-          const offset = target.getBoundingClientRect().top + window.pageYOffset - (catWrap.offsetHeight + 8);
-          window.scrollTo({ top: offset, behavior: 'smooth' });
+        data.items.forEach(item => {
+          cartItems.innerHTML += `
+            <div class="cart-item" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <h4 style="flex:1; margin:0;">${item.product}</h4>
+              <span style="margin:0 10px;">${parseInt(item.total).toLocaleString("uz-UZ")} so‘m</span>
+              <div class="cart-item-controls" style="display:flex; align-items:center;">
+                <button class="cart-dec" data-id="${item.id}" type="button">−</button>
+                <span class="count" style="margin:0 5px;">${item.quantity}</span>
+                <button class="cart-inc" data-id="${item.id}" type="button">+</button>
+              </div>
+              <button class="cart-remove" data-id="${item.id}" title="O'chirish" style="margin-left:10px;">🗑️</button>
+            </div>
+          `;
         });
-      });
-
-      // Arrows behavior: scroll by 60% of scroller width
-      prevBtn.addEventListener('click', () => {
-        scroller.scrollBy({ left: -Math.round(scroller.clientWidth * 0.6), behavior: 'smooth' });
-      });
-      nextBtn.addEventListener('click', () => {
-        scroller.scrollBy({ left: Math.round(scroller.clientWidth * 0.6), behavior: 'smooth' });
-      });
-
-      // IntersectionObserver — qaysi section ko‘rinayotganini aniqlash va active qilish
-      const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.55 // bo‘limning ko‘pi 55% ko‘ringanda ishlaydi
-      };
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const id = entry.target.id;
-            // top nav linkni active qilamiz
-            links.forEach(link => {
-              if (link.getAttribute('href') === ('#' + id)) {
-                if (!link.classList.contains('active')) {
-                  links.forEach(l => l.classList.remove('active'));
-                  link.classList.add('active');
-                  centerLink(link); // active bo'lganda markazga keltiramiz
-                }
-              }
-            });
+        cartSummary.style.display = "block";
+        if (cartTotal) {
+          cartTotal.innerText = parseInt(data.total).toLocaleString("uz-UZ") + " so'm";
+        }
+        if (cartCount) {
+          cartCount.innerText = data.count;
+        }
+      })
+      .catch(error => console.error("loadCart xatoligi:", error));
+  }
+  
+  // Miqdorni oshirish/kamaytirish
+  // removalFlag: true bo'lsa, minus bosilganda miqdor 1 bo'lsa, UI "Add to Cart" ga qaytariladi
+  function updateCart(itemId, action, counterWrap, removalFlag) {
+    fetch(`/cart/update/${itemId}/${action}/`)
+      .then(response => response.json())
+      .then(data => {
+        if (counterWrap) {
+          // data.item_quantity - yangilangan mahsulot miqdori
+          if (removalFlag && data.item_quantity === 0) {
+            // Miqdor nol bo'lsa, mahsulot kartasini asl holatga qaytaramiz
+            const productCard = counterWrap.closest(".product-card, .swiper-slide");
+            if (productCard) {
+              productCard.innerHTML = `
+                ${ productCard.querySelector("img") ? productCard.querySelector("img").outerHTML : "" }
+                ${ productCard.querySelector("h3") ? productCard.querySelector("h3").outerHTML : "" }
+                <button class="add-to-cart" data-id="${productCard.getAttribute("data-id")}">Savatga qo‘shish</button>
+              `;
+            }
+          } else {
+            const countEl = counterWrap.querySelector(".count");
+            if (countEl) {
+              countEl.innerText = data.item_quantity;
+            }
           }
-        });
-      }, observerOptions);
-
-      // Observe each product section (exclude hits-section if it has no id)
-      sections.forEach(section => observer.observe(section));
-
-      // Initial: agar sahifa boshida DOMda active link bor bo'lsa uni markazga keltirish
-      window.addEventListener('load', () => {
-        const initial = document.querySelector('.categories a.active');
-        if (initial) centerLink(initial);
-      });
-
-      // Agar foydalanuvchi klaviatura bilan (tab) linkka kelsa ham markazlash
-      links.forEach(link => {
-        link.addEventListener('focus', () => centerLink(link));
-      });
+        }
+        if (cartCount) cartCount.innerText = data.count;
+        loadCart();
+      })
+      .catch(error => console.error("updateCart xatoligi:", error));
+  }
+  
+  // Savatdan olib tashlash
+  function removeFromCart(itemId) {
+    fetch(`/cart/remove/${itemId}/`)
+      .then(response => response.json())
+      .then(data => {
+        if (cartCount) cartCount.innerText = data.count;
+        loadCart();
+      })
+      .catch(error => console.error("removeFromCart xatoligi:", error));
+  }
+});

@@ -3,7 +3,7 @@ from django.utils.text import slugify
 
 
 class User(models.Model):
-    full_name = models.CharField(max_length=50, null=False)
+    full_name = models.CharField(max_length=50, null=True)
     phone = models.CharField(max_length=17, blank=True, null=False)
     address = models.CharField(max_length=255, null=False)
 
