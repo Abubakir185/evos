@@ -25,6 +25,7 @@ def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
 
     item, created = CartItem.objects.get_or_create(cart=cart, product=product)
+    
     if not created:
         item.quantity += 1
         item.save()
@@ -44,7 +45,7 @@ def update_cart(request, item_id, action):
     user = User.objects.first()
     cart = get_cart(user)
     item = get_object_or_404(CartItem, id=item_id, cart=cart)
-
+ 
     if action == "plus":
         item.quantity += 1
         item.save()

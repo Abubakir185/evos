@@ -47,12 +47,12 @@
 <section id="{{ category.slug }}">
   <h2>{{ category.name }}</h2>
   <div class="product-grid">
-    {% for product in category.products.all %}
+    {% for product in category.products.all %}  
     <div class="product-card" data-id="{{ product.id }}">
       <img src="{{ product.image_url }}" alt="{{ product.name }}">
       <h3>{{ product.name }}</h3>
       <span class="price">{{ product.price }} so'm</span>
-      <button class="add-to-cart">Savatga qo‘shish</button>
+      <button class="add-to-cart" data-id="{{ product.id }}">Savatga qo‘shish</button>
     </div>
     {% endfor %}
   </div>

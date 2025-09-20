@@ -42,7 +42,6 @@ class Product(models.Model):
         super().save(*args, **kwargs)
 
     def get_image(self):
-        """ Mahsulot rasmi (agar upload qilingan bo‘lsa uni, bo‘lmasa tashqi URL qaytaradi) """
         if self.image_file:
             return self.image_file.url
         elif self.image_url:
